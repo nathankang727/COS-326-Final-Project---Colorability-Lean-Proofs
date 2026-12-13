@@ -6,10 +6,10 @@ However, for undirected multigraphs, these colorability results should still
 apply (as long as they are loopless), although they are not proven separately
 for multigraphs.
 
-A k-colorable graph (also known as k-vertex colorable) $G$ is a graph that can
-be colored with at most $k$ colors, such that every edge has ends of different
-colors. The least possible value of $k$ is known as the chromatic number of $G$,
-represented as $χ(G)$. For example, the following graph $P_3$ has chromatic
+A k-colorable graph (also known as k-vertex colorable) G is a graph that can
+be colored with at most k colors, such that every edge has ends of different
+colors. The least possible value of k is known as the chromatic number of G,
+represented as χ(G). For example, the following graph P₃ has chromatic
 number 2, since we need at least two colors to satisfy colorability.
 O----O----O
 
@@ -69,6 +69,7 @@ Sources:
 https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
 https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
 https://lean-lang.org/doc/reference/latest/Terms/Functions/
+https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
 -/
 def Coloring {V : Type u} (G : SimpleGraph V) (α : Type v) :=
   {c : V → α // ∀ ⦃u w : V⦄, G.Adj u w → c u ≠ c w}
@@ -80,7 +81,7 @@ def Colorable {V : Type u} (G : SimpleGraph V) (k : Nat) : Prop :=
 # Defining complete graphs in Lean
 A complete graph is a graph where there is an edge between every pair of
 vertices. We can then use this to define complete graphs of n vertices,
-represented as $K_n$ (e.g. $K_4$ is the complete graph of 4 vertices).
+represented as Kₙ (e.g. K₄ is the complete graph of 4 vertices).
 
 Sources:
 https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
@@ -106,5 +107,39 @@ def K37 := CompleteGraph (Fin 37)
 def K66 := CompleteGraph (Fin 66)
 
 /-!
+# Basic Theorems about Colorability
+Now that we have our basic definitions set up, we would like to prove some basic
+theorems about colorability.
 
+We will list some below (these will also be proven in order in the Lean code):
+· If G is k-colorable, it is also (k + 1)-colorable (and k + 2, k + 3, etc.).
+· Kₙ is n-colorable.
+· Kₙ is NOT (n - 1)-colorable, assuming n > 0.
+· All graphs with maximum degree d are (d + 1)-colorable.
+· All graphs with n vertices are n-colorable.
 -/
+-- If G is k-colorable, it is also (k + 1)-colorable (and k + 2, k + 3, etc.).
+-- Sources:
+-- https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
+-- https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/
+theorem colorability_extension {V : Type u} (G : SimpleGraph V) (k : Nat) :
+    Colorable G k → Colorable G (k + 1) := by
+  intro h
+  obtain ⟨C, hC⟩ := h       -- ∃ elim from COS326Tactics.lean
+
+  -- We can reuse the same coloring, but expand the bounds of Fin to include 1
+  -- more color that is unused. We can also split C into C.1 (coloring) and
+  -- C.2 (proof C.1 is valid). C.2 is just true because C.1 was already valid.
+  refine ⟨⟨fun v => Fin.castSucc (C.1 v), ?_⟩, True.intro⟩
+  -- Need to prove that for all edges no ends are the same color.
+  intro u w huw heq
+  apply C.2 huw             -- coloring of u ≠ coloring of w
+  change (C.val u).castSucc = (C.val w).castSucc at heq   -- rewrite heq
+  -- This was suggested by apply? and seems to combine several things:
+  -- Fin.castSucc is injective, so if outputs are equal than input is equal
+  -- Modus ponens from heq
+  exact Fin.castSucc_inj.mp heq
+
+-- Kₙ is n-colorable.
+theorem CompleteGraph_colorable (n : Nat) :
+    Colorable (CompleteGraph (Fin n)) n := by
