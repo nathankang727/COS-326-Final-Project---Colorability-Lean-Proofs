@@ -142,9 +142,15 @@ theorem colorability_extension {V : Type u} (G : SimpleGraph V) (k : Nat) :
 
 -- Kₙ is n-colorable.
 -- Big Picture: the vertices are elements of Fin n, so just give each vertex its
--- own value
-theorem complete_graph_colorable (n : Nat) :
+-- own value.
+theorem complete_graph_n_colorable (n : Nat) :
     Colorable (CompleteGraph (Fin n)) n := by
   refine ⟨⟨fun v => v, ?_⟩, True.intro⟩
   intro u w huw heq
   exact huw heq
+
+-- Kₙ is NOT (n - 1)-colorable, assuming n > 0.
+-- Big Picture: every vertex is connected to every other vertex, so every vertex
+-- is connected to n - 1 other vertices. But if we color each neighbor
+-- differently, then we have no colors left to color our own vertex.
+theorem complet
