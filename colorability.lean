@@ -1,5 +1,5 @@
 /-!
-# Defining Colorability
+# What is Colorability?
 
 For this project, we assume that all graphs are simple graphs.
 However, for undirected multigraphs, these colorability results should still
@@ -15,11 +15,10 @@ O----O----O
 
 Source: Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
 -/
-
 namespace colorability
 
 /-!
-# Defining a Graph in Lean
+# Defining a Simple Graph in Lean
 
 I used the SimpleGraph implementation in Lean's Matlib library as a reference
 and starting point. However, I will be trying to implement as much of the
@@ -40,7 +39,46 @@ structure SimpleGraph (V : Type u) where
   symm : ∀ {a b : V}, Adj a b -> Adj b a
   loopless : ∀ a, ¬Adj a a
 
--- Define colorability in Lean
-def isKColorable {V : Type u} {G : SimpleGraph V} {}
+/-!
+# Defining colorability in Lean
 
--- Define $K_2$
+The next step is to define coloring and colorability in Lean. I took some
+inspiration from the Mathlib library for this part too, but the implementations
+may be different as I will not need all of the Matlib functionality, so it'll be
+more tailored to the goals of this project.
+
+First, we will define coloring and colorable. A coloring is essentially a map
+of vertices to colors, such that no edge has ends of the same color.
+Colorability (typically expressed as k-colorable) is a notion of whether a
+graph can be colored in k colors. Both definitions are defined below.
+
+Since we need these to be logical expressions, we can write them as follows:
+
+-Coloring(G, α) = {c: V → α | ∀u,w ∈ V, (u, w) ∈ E(G) → c(u) ≠ c(w)}
+In plain English, c is a function from vertices to colors such that for all
+pairs of vertices (u, w), an edge between u and w implies different colors for u
+and w.
+
+-k-colorable: ∃ c : Coloring G (Fin k)
+In plain English, there exists a coloring using the natural numbers strictly
+less than k. I decided to use natural numbers for coloring because they're easy
+to work with and seem to be well-supported in Lean.
+
+-- Sources:
+-- https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
+-- https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
+-- https://lean-lang.org/doc/reference/latest/Terms/Functions/
+-/
+def Coloring {V : Type u} (G : SimpleGraph V) (α : Type v) :=
+  {c : V → α // ∀ ⦃u w : V⦄, G.Adj u w → c u ≠ c w}
+
+def Colorable {V : Type u} (G : SimpleGraph V) (k : Nat) : Prop :=
+  ∃ _ : Coloring G (Fin k), True
+
+/-!
+# Defining complete graphs in Lean
+A complete graph is a graph where there is an edge between every pair of
+vertices
+-/
+def C
+-- Define $K_2$ and show that it is 2-Colorable.
