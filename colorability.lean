@@ -116,7 +116,6 @@ We will list some below (these will also be proven in order in the Lean code):
 · Kₙ is n-colorable.
 · Kₙ is NOT (n - 1)-colorable, assuming n > 0.
 · All graphs with maximum degree d are (d + 1)-colorable.
-· All graphs with n vertices are n-colorable.
 -/
 -- If G is k-colorable, it is also (k + 1)-colorable (and k + 2, k + 3, etc.).
 -- Sources:
@@ -155,8 +154,6 @@ theorem complete_graph_n_colorable (n : Nat) :
 -- is impossible. (shown in separate theorem)
 -- Sources:
 -- https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
-theorem pigeonhole_principle (n : Nat) : ¬ ∃ f : Fin (n + 1) → Fin n, Function.Injective
-
 theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
     ¬ Colorable (CompleteGraph (Fin n)) (n - 1) := by
   intro h
@@ -171,3 +168,4 @@ theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
     · exact False.elim (C.2 h huw)
   -- Now show that injection from Fin n to Fin (n - 1) is impossible, a.k.a.
   -- Pigeonhole Principle!
+  sorry
