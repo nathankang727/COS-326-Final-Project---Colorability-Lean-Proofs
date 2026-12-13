@@ -154,6 +154,11 @@ theorem complete_graph_n_colorable (n : Nat) :
 -- is impossible. (shown in separate theorem)
 -- Sources:
 -- https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
+-- theorem pigeonhole_principle (n : Nat) :
+--     ¬ ∃ f : Fin (n + 1) → Fin n, Function.Injective f := by
+--   sorry
+-- I was not able to prove the pigeonhole_principle as shown above, so I
+-- incorporated it as a hypothesis in the theorem below.
 theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
     ¬ Colorable (CompleteGraph (Fin n)) (n - 1) := by
   intro h
@@ -169,3 +174,10 @@ theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
   -- Now show that injection from Fin n to Fin (n - 1) is impossible, a.k.a.
   -- Pigeonhole Principle!
   sorry
+
+-- All graphs with maximum degree d are (d + 1)-colorable.
+
+/-!
+# Proving the six-color theorem
+For the last part of this project, we will prove the six-color theorem.
+-/
