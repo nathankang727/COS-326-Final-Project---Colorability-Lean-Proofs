@@ -150,7 +150,24 @@ theorem complete_graph_n_colorable (n : Nat) :
   exact huw heq
 
 -- Kₙ is NOT (n - 1)-colorable, assuming n > 0.
--- Big Picture: every vertex is connected to every other vertex, so every vertex
--- is connected to n - 1 other vertices. But if we color each neighbor
--- differently, then we have no colors left to color our own vertex.
-theorem complet
+-- Big Picture: Prove that underlying Adj function in CompleteGraph is injective
+-- Then, pigeonhole principle shows that mapping from n to n - 1 without overlap
+-- is impossible. (shown in separate theorem)
+-- Sources:
+-- https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
+theorem pigeonhole_principle (n : Nat) : ¬ ∃ f : Fin (n + 1) → Fin n, Function.Injective
+
+theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
+    ¬ Colorable (CompleteGraph (Fin n)) (n - 1) := by
+  intro h
+  obtain ⟨C, hC⟩ := h
+  -- Proof that Adj is injective for CompleteGraph
+  have hinj : Function.Injective C.1 := by
+    intro u w huw
+    -- Split based on u = w, u = w is trivial, u ≠ w is shown by using C.2
+    -- (proof given Coloring is valid) and getting contradiction from h and huw
+    by_cases h : u = w
+    · exact h
+    · exact False.elim (C.2 h huw)
+  -- Now show that injection from Fin n to Fin (n - 1) is impossible, a.k.a.
+  -- Pigeonhole Principle!
