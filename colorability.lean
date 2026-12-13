@@ -141,5 +141,10 @@ theorem colorability_extension {V : Type u} (G : SimpleGraph V) (k : Nat) :
   exact Fin.castSucc_inj.mp heq
 
 -- Kₙ is n-colorable.
-theorem CompleteGraph_colorable (n : Nat) :
+-- Big Picture: the vertices are elements of Fin n, so just give each vertex its
+-- own value
+theorem complete_graph_colorable (n : Nat) :
     Colorable (CompleteGraph (Fin n)) n := by
+  refine ⟨⟨fun v => v, ?_⟩, True.intro⟩
+  intro u w huw heq
+  exact huw heq
