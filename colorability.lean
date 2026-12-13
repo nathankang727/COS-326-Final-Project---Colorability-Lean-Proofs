@@ -13,7 +13,8 @@ represented as $χ(G)$. For example, the following graph $P_3$ has chromatic
 number 2, since we need at least two colors to satisfy colorability.
 O----O----O
 
-Source: Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
+Sources:
+Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
 -/
 namespace colorability
 
@@ -64,10 +65,10 @@ In plain English, there exists a coloring using the natural numbers strictly
 less than k. I decided to use natural numbers for coloring because they're easy
 to work with and seem to be well-supported in Lean.
 
--- Sources:
--- https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
--- https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
--- https://lean-lang.org/doc/reference/latest/Terms/Functions/
+Sources:
+https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
+https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
+https://lean-lang.org/doc/reference/latest/Terms/Functions/
 -/
 def Coloring {V : Type u} (G : SimpleGraph V) (α : Type v) :=
   {c : V → α // ∀ ⦃u w : V⦄, G.Adj u w → c u ≠ c w}
@@ -78,7 +79,32 @@ def Colorable {V : Type u} (G : SimpleGraph V) (k : Nat) : Prop :=
 /-!
 # Defining complete graphs in Lean
 A complete graph is a graph where there is an edge between every pair of
-vertices
+vertices. We can then use this to define complete graphs of n vertices,
+represented as $K_n$ (e.g. $K_4$ is the complete graph of 4 vertices).
+
+Sources:
+https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
+https://lean-lang.org/doc/reference/latest/Basic-Propositions/Propositional-Equality/
 -/
-def C
--- Define $K_2$ and show that it is 2-Colorable.
+def CompleteGraph (V : Type u) : SimpleGraph V :=
+-- Need to have an Adj function & proofs of symm and loopless
+  {
+    Adj := fun a b => a ≠ b   -- always return true if a and b are different
+    symm := by
+      intro a b h
+      intro hba               -- assume b = a
+      apply h                 -- a ≠ b
+      exact Eq.symm hba       --contradiction
+    loopless := by
+      intro a h
+      apply h
+      rfl
+  }
+def K2 := CompleteGraph (Fin 2)
+def K4 := CompleteGraph (Fin 4)
+def K37 := CompleteGraph (Fin 37)
+def K66 := CompleteGraph (Fin 66)
+
+/-!
+
+-/
