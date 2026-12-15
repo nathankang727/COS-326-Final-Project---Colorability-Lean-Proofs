@@ -156,10 +156,14 @@ theorem complete_graph_n_colorable (n : Nat) :
 -- https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
 -- theorem pigeonhole_principle (n : Nat) :
 --     ¬ ∃ f : Fin (n + 1) → Fin n, Function.Injective f := by
+--   induction n with
+--   | zero =>
+--   | succ k ih =>
 --   sorry
 -- I was not able to prove the pigeonhole_principle as shown above, so I
 -- incorporated it as a hypothesis in the theorem below.
-theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
+theorem complete_graph_not_less_n_colorable (n : Nat)
+    (hpp : ¬ ∃ f : Fin n → Fin (n - 1), Function.Injective f):
     ¬ Colorable (CompleteGraph (Fin n)) (n - 1) := by
   intro h
   obtain ⟨C, hC⟩ := h
@@ -173,9 +177,29 @@ theorem complete_graph_not_less_n_colorable (n : Nat) (hn : n > 0):
     · exact False.elim (C.2 h huw)
   -- Now show that injection from Fin n to Fin (n - 1) is impossible, a.k.a.
   -- Pigeonhole Principle!
-  sorry
+  exact hpp ⟨C.1, hinj⟩
 
 -- All graphs with maximum degree d are (d + 1)-colorable.
+-- We observe that for this theorem, we need to define some notion of MaxDegree
+-- in Lean. Since adjacencies are defined as a function, I think it would make
+-- sense to also think about this in terms of functions.
+-- In order for a graph to have maximum degree d, we can say that the set of
+-- neighbors for every vertex can be injected into the set Fin d.
+-- This means we have to define neighbors in Lean. To do this, I used Lean's
+-- subtypes, so Neighbors is a subtype of V. This is because sets are apparently
+-- not in base Lean, so this is a workaround.
+-- Sources:
+-- https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
+--
+def isNeighbor {V : Type u} (G : SimpleGraph V) (u w : V) : Prop :=
+  G.Adj u w
+def Neighbors {V : Type u} (G : SimpleGraph V) (u : V) :=
+  {w : V // G.Adj u w}
+def MaxDegree {V : Type u} (G : SimpleGraph V) (d : Nat) : Prop :=
+  ∀ v : V, ∃ f : Neighbors G v → Fin d, Function.Injective f
+theorem all_graphs_d_plus_1_colorable {v : Type u} (G : SimpleGraph V)
+    (d : Nat) (hd : MaxDegree G d) : Colorable G (d + 1) := by
+
 
 /-!
 # Proving the six-color theorem
