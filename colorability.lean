@@ -137,7 +137,7 @@ theorem colorability_extension {V : Type u} (G : SimpleGraph V) (k : Nat) :
   apply C.2 huw             -- coloring of u ≠ coloring of w
   change (C.val u).castSucc = (C.val w).castSucc at heq   -- rewrite heq
   -- This was suggested by apply? and seems to combine several things:
-  -- Fin.castSucc is injective, so if outputs are equal than input is equal
+  -- Fin.castSucc is injective, so if outputs are equal then input is equal
   -- Modus ponens from heq
   exact Fin.castSucc_inj.mp heq
 
@@ -210,14 +210,14 @@ def MaxDegree {V : Type u} (G : SimpleGraph V) (d : Nat) : Prop :=
 
 
 /-!
-# Why I cannot prove the six-color-theorem in Lean (yet).
+# Why I cannot prove the six-color theorem in Lean (yet).
 
-The last theorem we will prove for this project is the six-color-theorem. This
+The last theorem we will prove for this project is the six-color theorem. This
 states that for any (finite) planar graph, we can color the graph with at most 6
 colors. Note that there are better bounds achieved (namely the 5 and 4 color
 theorems which improve the bounds to 5 and 4 colors, respectively), but since
-those are more difficult to prove (even without Lean) I will focus on the
-simpler case of the six-color-theorem.
+those are more difficult to prove (even without Lean), I will focus on the
+simpler case of the six-color theorem.
 
 For reference, a planar graph is a graph that can be drawn in the plane (i.e.,
 flat on a sheet of paper in 2D) such that no two edges intersect each other. Due
@@ -241,8 +241,8 @@ Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 9: #13. Planar Graphs
 Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 10: #14. Kuratowski's Theorem
 Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
 
-However, I observed that because the six-color-theorem requires deleting
-edges as part of the prove (please see appendix of the report for proof), this
+However, I observed that because the six-color theorem requires deleting
+edges as part of the proof (please see appendix of the report for proof), this
 would be tricky to implement in Lean (or at least in base Lean). Since the proof
 needs to assume the graph is finite, we need some kind of finite type. The
 problem is that none of the finite types in Lean match our criteria:
@@ -253,7 +253,7 @@ resolved by doing a remap each time I delete a vertex or add a vertex or some
 kind of equivalence, but would be complicated to keep track of.
 * Lists: Lists allow duplicates, so this would also be difficult since each
 vertex must be distinct. We would need theorems proving that each element
-of a list is distinct and that certain operations preserve the uniqueness
+of a list is distinct and that certain operations preserve the uniqueness of
 elements.
 
 Please see the report for further details/thoughts. Thank you for
