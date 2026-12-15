@@ -1,3 +1,5 @@
+namespace colorability
+
 /-!
 # What is Colorability?
 
@@ -14,9 +16,8 @@ number 2, since we need at least two colors to satisfy colorability.
 O----O----O
 
 Sources:
-Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
+* Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
 -/
-namespace colorability
 
 /-!
 # Defining a Simple Graph in Lean
@@ -32,8 +33,8 @@ adjacent to itself). I used the structure type since that is what Mathlib's
 SimpleGraph does.
 
 Sources:
-https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
-https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Structures/
+* https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
+* https://lean-lang.org/functional_programming_in_lean/Getting-to-Know-Lean/Structures/
 -/
 structure SimpleGraph (V : Type u) where
   Adj : V -> V -> Prop
@@ -66,10 +67,10 @@ less than k. I decided to use natural numbers for coloring because they're easy
 to work with and seem to be well-supported in Lean.
 
 Sources:
-https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
-https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
-https://lean-lang.org/doc/reference/latest/Terms/Functions/
-https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
+* https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Coloring/Vertex.html
+* https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
+* https://lean-lang.org/doc/reference/latest/Terms/Functions/
+* https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
 -/
 def Coloring {V : Type u} (G : SimpleGraph V) (α : Type v) :=
   {c : V → α // ∀ ⦃u w : V⦄, G.Adj u w → c u ≠ c w}
@@ -84,8 +85,8 @@ vertices. We can then use this to define complete graphs of n vertices,
 represented as Kₙ (e.g. K₄ is the complete graph of 4 vertices).
 
 Sources:
-https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
-https://lean-lang.org/doc/reference/latest/Basic-Propositions/Propositional-Equality/
+* https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Basic.html
+* https://lean-lang.org/doc/reference/latest/Basic-Propositions/Propositional-Equality/
 -/
 def CompleteGraph (V : Type u) : SimpleGraph V :=
 -- Need to have an Adj function & proofs of symm and loopless
@@ -111,7 +112,8 @@ def K66 := CompleteGraph (Fin 66)
 Now that we have our basic definitions set up, we would like to prove some basic
 theorems about colorability.
 
-We will list some below (these will also be proven in order in the Lean code):
+We will list some below (these will also be proven (or at least attempted)
+in order in the Lean code):
 · If G is k-colorable, it is also (k + 1)-colorable (and k + 2, k + 3, etc.).
 · Kₙ is n-colorable.
 · Kₙ is NOT (n - 1)-colorable, assuming n > 0.
@@ -119,8 +121,8 @@ We will list some below (these will also be proven in order in the Lean code):
 -/
 -- If G is k-colorable, it is also (k + 1)-colorable (and k + 2, k + 3, etc.).
 -- Sources:
--- https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
--- https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/
+-- * https://lean-lang.org/doc/reference/latest/Basic-Types/Finite-Natural-Numbers/
+-- * https://lean-lang.org/theorem_proving_in_lean4/Quantifiers-and-Equality/
 theorem colorability_extension {V : Type u} (G : SimpleGraph V) (k : Nat) :
     Colorable G k → Colorable G (k + 1) := by
   intro h
@@ -153,7 +155,7 @@ theorem complete_graph_n_colorable (n : Nat) :
 -- Then, pigeonhole principle shows that mapping from n to n - 1 without overlap
 -- is impossible. (shown in separate theorem)
 -- Sources:
--- https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
+-- * https://lean-lang.org/doc/reference/latest/The-Type-System/Functions/
 -- theorem pigeonhole_principle (n : Nat) :
 --     ¬ ∃ f : Fin (n + 1) → Fin n, Function.Injective f := by
 --   induction n with
@@ -189,19 +191,72 @@ theorem complete_graph_not_less_n_colorable (n : Nat)
 -- subtypes, so Neighbors is a subtype of V. This is because sets are apparently
 -- not in base Lean, so this is a workaround.
 -- Sources:
--- https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
+-- * https://lean-lang.org/doc/reference/latest/Basic-Types/Subtypes/
 --
-def isNeighbor {V : Type u} (G : SimpleGraph V) (u w : V) : Prop :=
-  G.Adj u w
 def Neighbors {V : Type u} (G : SimpleGraph V) (u : V) :=
   {w : V // G.Adj u w}
 def MaxDegree {V : Type u} (G : SimpleGraph V) (d : Nat) : Prop :=
   ∀ v : V, ∃ f : Neighbors G v → Fin d, Function.Injective f
-theorem all_graphs_d_plus_1_colorable {v : Type u} (G : SimpleGraph V)
-    (d : Nat) (hd : MaxDegree G d) : Colorable G (d + 1) := by
+
+-- I wasn't able to prove this theorem. Please see report for details behind my
+-- thought process for this theorem.
+-- theorem all_graphs_d_plus_1_colorable {V : Type u} (G : SimpleGraph V)
+--     (d : Nat) (hd : MaxDegree G d) : Colorable G (d + 1) := by
+--   induction d with
+--   | zero =>
+--     refine ⟨⟨fun _ => 0, ?_⟩, True.intro⟩
+--     intro u w huw heq
+--   | succ k ih =>
 
 
 /-!
-# Proving the six-color theorem
-For the last part of this project, we will prove the six-color theorem.
+# Why I cannot prove the six-color-theorem in Lean (yet).
+
+The last theorem we will prove for this project is the six-color-theorem. This
+states that for any (finite) planar graph, we can color the graph with at most 6
+colors. Note that there are better bounds achieved (namely the 5 and 4 color
+theorems which improve the bounds to 5 and 4 colors, respectively), but since
+those are more difficult to prove (even without Lean) I will focus on the
+simpler case of the six-color-theorem.
+
+For reference, a planar graph is a graph that can be drawn in the plane (i.e.,
+flat on a sheet of paper in 2D) such that no two edges intersect each other. Due
+to time constraints for this project, I do not believe I will have time to
+construct definitions for planarity in Lean, since generalizing them requires
+defining minor graphs (namely Kuratowski's theorem, which states that a graph
+is planar if and only if it has no K_5 or K_{3, 3} minors).
+
+My first workaround was to assume some theorems regarding planar graphs as
+hypotheses (similar to the pigeonhole principle in proving
+complete_graph_not_less_n_colorable), and use those to prove the six-color
+theorem, instead of building everything from scratch. Namely, we will assume
+these proven results:
+1. If G is a simple, finite, and planar graph with |V(G)| ≥ 3, then
+|E(G)| ≤ 3|V(G)| - 6.
+2. Handshaking lemma: For any graph G, the sum of the degrees is twice the
+number of edges.
+
+Sources:
+Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 9: #13. Planar Graphs
+Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 10: #14. Kuratowski's Theorem
+Princeton MATH 375 / COS 342 Spring 2025 LECTURE NOTES 13: #17. Vertex-Colorings
+
+However, I observed that because the six-color-theorem requires deleting
+edges as part of the prove (please see appendix of the report for proof), this
+would be tricky to implement in Lean (or at least in base Lean). Since the proof
+needs to assume the graph is finite, we need some kind of finite type. The
+problem is that none of the finite types in Lean match our criteria:
+* Fin (for natural numbers): This works up until deleting vertices, since we
+need to delete an *arbitrary* vertex. So if I have {0, 1, 2} and delete 1,
+the new set {0, 2} is not the same as Fin 2, which is {0, 1}. This could be
+resolved by doing a remap each time I delete a vertex or add a vertex or some
+kind of equivalence, but would be complicated to keep track of.
+* Lists: Lists allow duplicates, so this would also be difficult since each
+vertex must be distinct. We would need theorems proving that each element
+of a list is distinct and that certain operations preserve the uniqueness
+elements.
+
+Please see the report for further details/thoughts. Thank you for
+reading this project up until this point!
 -/
+-- theorem six_color_theorem {V : Type u} (G : SimpleGraph V): Colorable G 6 := by
